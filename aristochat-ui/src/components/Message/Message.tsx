@@ -6,12 +6,14 @@ import catIcon from '../../assets/cat.png';
 import { useTypewriter } from '../../hooks/useTypewriter';
 import { ChatUsage, MessageRole } from '../../types/chat';
 import { highlightCode } from '../../utils/highlightCode';
+import ErrorConsole from '../ErrorConsole/ErrorConsole';
 import styles from './Message.module.css';
 
 interface MessageProps {
   role: MessageRole;
   content: string;
   usage?: ChatUsage;
+  detail?: string;
 }
 
 interface CodeProps {
@@ -30,9 +32,24 @@ function CodeBlock({ className, children }: CodeProps) {
   return <code className={className}>{highlightCode(text)}</code>;
 }
 
-export default function Message({ role, content, usage }: MessageProps) {
+export default function Message({ role, content, usage, detail }: MessageProps) {
   const isUser = role === 'user';
-  const { displayedText, isTyping } = useTypewriter(content, !isUser);
+  const isError = role === 'error';
+  const { displayedText, isTyping } = useTypewriter(content, role === 'assistant');
+
+  if (isError) {
+    return (
+      <div className={styles.row}>
+        <img src={catIcon} alt="" className={styles.avatar} />
+        <div className={styles.column}>
+          <div className={`${styles.bubble} ${styles.bubbleError}`} role="alert">
+            <p className={styles.plainText}>{content}</p>
+            <ErrorConsole text={detail} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`${styles.row} ${isUser ? styles.rowUser : ''}`}>

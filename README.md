@@ -12,14 +12,14 @@ You can find the complete documentation [here](https://www.cwcloud.tech/docs/tut
 
 ## Getting started
 
-### Using npm
+### Using pnpm
 
 #### Build
 
 ```sh
 cd aristochat-ui
-npm install
-npm start
+pnpm install
+pnpm start
 ```
 
 `aristochat-ui/.env.development` contains a sample `REACT_APP_AGENTS_ENDPOINTS` so the app has agents to pick from out of the box; edit it to point at real agent URLs.

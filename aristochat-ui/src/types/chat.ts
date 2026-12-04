@@ -1,4 +1,4 @@
-export type MessageRole = 'user' | 'assistant';
+export type MessageRole = 'user' | 'assistant' | 'error';
 
 export interface ChatUsage {
   prompt: number;
@@ -27,4 +27,6 @@ export interface ChatMessage {
   role: MessageRole;
   content: string;
   usage?: ChatUsage;
+  // role 'error': the troubleshooting console's text (status, request, body)
+  detail?: string;
 }

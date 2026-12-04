@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { toast } from 'react-toastify';
-import { sendMessage } from '../../services/chatApi';
+import { errorConsoleText, sendMessage } from '../../services/chatApi';
 import { Agent } from '../../types/agent';
 import { ChatMessage } from '../../types/chat';
 import ChatInput from '../ChatInput/ChatInput';
@@ -41,7 +40,10 @@ export default function ChatWindow({ agent, hasAgents }: ChatWindowProps) {
         { id: nextId(), role: 'assistant', content: data.message, usage: data.usage },
       ]);
     } catch (error) {
-      toast.error((error as Error).message);
+      setMessages((current) => [
+        ...current,
+        { id: nextId(), role: 'error', content: (error as Error).message, detail: errorConsoleText(agent.name, error) },
+      ]);
     } finally {
       setIsLoading(false);
     }
@@ -59,7 +61,7 @@ export default function ChatWindow({ agent, hasAgents }: ChatWindowProps) {
     }
     setMessages((current) => {
       const lastIndex = current.length - 1;
-      if (current[lastIndex]?.role === 'assistant') {
+      if (current[lastIndex]?.role === 'assistant' || current[lastIndex]?.role === 'error') {
         return current.slice(0, lastIndex);
       }
       return current;
@@ -71,7 +73,7 @@ export default function ChatWindow({ agent, hasAgents }: ChatWindowProps) {
     setMessages([]);
   }
 
-  const canRegenerate = !isLoading && messages.some((message) => message.role === 'assistant');
+  const canRegenerate = !isLoading && messages.some((message) => message.role !== 'user');
 
   if (!agent) {
     return (

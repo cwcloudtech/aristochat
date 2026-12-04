@@ -1,16 +1,17 @@
 # syntax=docker/dockerfile:1
 
-ARG NODE_IMAGE_TAG=20-alpine
+ARG NODE_IMAGE_TAG=22-alpine
 ARG NGINX_IMAGE_TAG=1.27-alpine
 
 # Stage ui build
 FROM node:${NODE_IMAGE_TAG} AS ui-build
 WORKDIR /app
-COPY aristochat-ui/package.json aristochat-ui/package-lock.json ./
-RUN npm ci
+COPY aristochat-ui/package.json aristochat-ui/pnpm-lock.yaml aristochat-ui/pnpm-workspace.yaml ./
+RUN npm i -g pnpm
+RUN pnpm install --frozen-lockfile
 COPY aristochat-ui/ ./
 COPY manifest.json ./manifest.json
-RUN npm run build:docker
+RUN pnpm run build:docker
 
 # Stage ui run
 FROM nginx:${NGINX_IMAGE_TAG} AS ui
