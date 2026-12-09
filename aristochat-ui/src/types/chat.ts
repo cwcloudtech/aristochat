@@ -29,4 +29,7 @@ export interface ChatMessage {
   usage?: ChatUsage;
   // role 'error': the troubleshooting console's text (status, request, body)
   detail?: string;
+  // role 'error': the "Request to reproduce" console's text (curl + raw), when
+  // the agent gave the provider request that failed
+  reproduce?: string;
 }

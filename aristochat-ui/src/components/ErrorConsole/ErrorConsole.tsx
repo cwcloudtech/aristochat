@@ -3,13 +3,15 @@ import styles from './ErrorConsole.module.css';
 
 interface ErrorConsoleProps {
   text?: string;
+  title?: string;
   defaultOpen?: boolean;
 }
 
 // The troubleshooting console shown under a failed call to an agent: what it
 // actually answered (HTTP status, request, body) with a copy button, so it can
 // be pasted into a ticket as is. Open by default: it only shows up on failure.
-export default function ErrorConsole({ text, defaultOpen = true }: ErrorConsoleProps) {
+// Also the collapsed "Request to reproduce" console (curl + raw request).
+export default function ErrorConsole({ text, title = 'Troubleshooting', defaultOpen = true }: ErrorConsoleProps) {
   const [open, setOpen] = useState(defaultOpen);
   const [copied, setCopied] = useState(false);
 
@@ -31,7 +33,7 @@ export default function ErrorConsole({ text, defaultOpen = true }: ErrorConsoleP
 
   return (
     <details className={styles.console} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary className={styles.summary}>Troubleshooting</summary>
+      <summary className={styles.summary}>{title}</summary>
       <div className={styles.bar}>
         <button type="button" className={styles.copy} onClick={copy}>
           {copied ? 'Copied' : 'Copy'}

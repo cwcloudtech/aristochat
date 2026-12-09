@@ -1,5 +1,6 @@
 import { Agent } from '../types/agent';
 import { ChatResponsePayload } from '../types/chat';
+import { parseTroubleshoot, providerLines, reproduceText } from '../utils/troubleshoot';
 
 function buildHeaders(agent: Agent): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -44,21 +45,32 @@ function prettyBody(body: string): string {
 }
 
 // The troubleshooting console's plain text for a failed call: agent, HTTP
-// status, request and body (pretty-printed when JSON), ready to be copied.
+// status, request, the provider's details when the agent (or CWCloud) gave
+// them (HTTP code, endpoint, step, response) and the raw body (pretty-printed
+// when JSON), ready to be copied.
 export function errorConsoleText(agentName: string, error: unknown): string {
   if (!(error instanceof AgentError)) {
     return [`agent: ${agentName}`, `error: ${(error as Error)?.message || String(error)}`].join('\n');
   }
   const body = prettyBody(error.body);
+  const provider = providerLines(parseTroubleshoot(error.body).provider);
   return [
     `agent: ${agentName}`,
     error.status === null ? 'HTTP ? (the agent could not be reached)' : `HTTP ${error.status}`,
     error.endpoint,
     error.status === null ? `error: ${error.message}` : '',
-    body ? `\n${body}` : '',
+    provider.length ? `\n${provider.join('\n')}` : '',
+    body ? `\nagent response:\n${body}` : '',
   ]
     .filter(Boolean)
     .join('\n');
+}
+
+// The "Request to reproduce" console's text: the provider request the agent
+// (or CWCloud) sent for the call that failed, as curl then raw for Postman,
+// secrets masked as *******. "" when the error carries no request.
+export function reproduceConsoleText(error: unknown): string {
+  return error instanceof AgentError ? reproduceText(parseTroubleshoot(error.body)) : '';
 }
 
 interface SendMessageOptions {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { errorConsoleText, sendMessage } from '../../services/chatApi';
+import { errorConsoleText, reproduceConsoleText, sendMessage } from '../../services/chatApi';
 import { Agent } from '../../types/agent';
 import { ChatMessage } from '../../types/chat';
 import ChatInput from '../ChatInput/ChatInput';
@@ -42,7 +42,13 @@ export default function ChatWindow({ agent, hasAgents }: ChatWindowProps) {
     } catch (error) {
       setMessages((current) => [
         ...current,
-        { id: nextId(), role: 'error', content: (error as Error).message, detail: errorConsoleText(agent.name, error) },
+        {
+          id: nextId(),
+          role: 'error',
+          content: (error as Error).message,
+          detail: errorConsoleText(agent.name, error),
+          reproduce: reproduceConsoleText(error),
+        },
       ]);
     } finally {
       setIsLoading(false);

@@ -31,7 +31,14 @@ export default function MessageList({ messages, isLoading }: MessageListProps) {
   return (
     <div className={styles.list} ref={listRef}>
       {messages.map((message) => (
-        <Message key={message.id} role={message.role} content={message.content} usage={message.usage} detail={message.detail} />
+        <Message
+          key={message.id}
+          role={message.role}
+          content={message.content}
+          usage={message.usage}
+          detail={message.detail}
+          reproduce={message.reproduce}
+        />
       ))}
       {isLoading && (
         <div className={styles.typing}>

@@ -14,6 +14,7 @@ interface MessageProps {
   content: string;
   usage?: ChatUsage;
   detail?: string;
+  reproduce?: string;
 }
 
 interface CodeProps {
@@ -32,7 +33,7 @@ function CodeBlock({ className, children }: CodeProps) {
   return <code className={className}>{highlightCode(text)}</code>;
 }
 
-export default function Message({ role, content, usage, detail }: MessageProps) {
+export default function Message({ role, content, usage, detail, reproduce }: MessageProps) {
   const isUser = role === 'user';
   const isError = role === 'error';
   const { displayedText, isTyping } = useTypewriter(content, role === 'assistant');
@@ -45,6 +46,7 @@ export default function Message({ role, content, usage, detail }: MessageProps) 
           <div className={`${styles.bubble} ${styles.bubbleError}`} role="alert">
             <p className={styles.plainText}>{content}</p>
             <ErrorConsole text={detail} />
+            <ErrorConsole text={reproduce} title="Request to reproduce" defaultOpen={false} />
           </div>
         </div>
       </div>
