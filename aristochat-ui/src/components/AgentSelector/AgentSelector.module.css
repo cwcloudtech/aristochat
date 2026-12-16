@@ -7,16 +7,43 @@
 .input {
   composes: textField from '../../styles/common.module.css';
   width: 100%;
-  padding: 9px 32px 9px 14px;
+  padding: 9px 34px 9px 14px;
+  text-overflow: ellipsis;
 }
 
-.chevron {
+/* The chevron is the autocomplete's dropdown button: it opens and closes the
+   list, and turns over while it is open. */
+.toggle {
   position: absolute;
-  right: 10px;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
   color: var(--color-text-secondary);
-  pointer-events: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.toggle:hover {
+  background: var(--color-bg-inset);
+  color: var(--color-text);
+}
+
+.toggle svg {
+  display: block;
+  transition: transform 0.15s ease;
+}
+
+.toggleOpen svg {
+  transform: rotate(180deg);
 }
 
 .list {
@@ -37,15 +64,39 @@
 }
 
 .option {
-  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 10px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 14px;
   color: var(--color-text);
 }
 
 .option.highlighted {
   background: var(--color-bg-inset);
+}
+
+.optionName {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The endpoint under the name, the way comwork-cloud-ui's picker puts a
+   subscription's model under its name. */
+.optionDetail {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.option.selected .optionName {
+  font-weight: 600;
+  color: var(--color-primary);
 }
 
 .empty {
