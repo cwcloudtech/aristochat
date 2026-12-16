@@ -33,10 +33,12 @@
 
 /* The logo artwork is dark navy on transparent, so it only needs a
    lighter badge behind it in dark mode to stay visible; in light mode
-   the navbar itself is already light enough. */
+   the navbar itself is already light enough. The padding keeps the
+   artwork off the badge's edge, and the box stays 45px tall. */
 :global(:root[data-theme='dark']) .logo {
+  padding: 3px 9px;
   background: var(--color-avatar-bg);
-  border-color: var(--color-border);
+  border-color: var(--color-avatar-border);
   box-shadow: var(--avatar-shadow, var(--shadow-elevated));
 }
 
