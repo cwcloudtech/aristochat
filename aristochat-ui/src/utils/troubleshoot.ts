@@ -1,4 +1,7 @@
 // global/ai-instruct-6: the troubleshooting details of a failed agent call.
+// (upgraidator also uses `upstream` for the last failed kubectl or helm
+// command of a failed, timed-out or cancelled prompt: step kubectl|helm, no
+// http_code; shown as a failed command, not as an unreachable provider.)
 //
 // A web agent (cwc, qwctl, edtctl, cwclock-cli serve) answers a provider
 // failure with HTTP 502 {status, message, usage, upstream{http_code, endpoint,
@@ -163,10 +166,30 @@ export function parseTroubleshoot(body: string): TroubleshootDetails {
   return fromPayload(data, 0);
 }
 
+// The upstream steps that are commands run by the agent (upgraidator answers
+// a failed prompt with the last failed kubectl or helm command as upstream:
+// endpoint = the command line, body = "exit code: N" then the output), not
+// HTTP calls to the AI provider.
+const COMMAND_STEPS = ['kubectl', 'helm'];
+
+// The command's lines of the troubleshooting console.
+function commandLines(provider: ProviderDetails): string[] {
+  const match = /^exit code: (-?\d+)\r?\n?/.exec(provider.body);
+  const output = (match ? provider.body.slice(match[0].length) : provider.body).trim();
+  return [
+    match ? `command failed: ${provider.step} (exit code ${match[1]})` : `command failed: ${provider.step}`,
+    provider.endpoint ? `command: ${provider.endpoint}` : '',
+    output ? `output:\n${output}` : '',
+  ].filter(Boolean);
+}
+
 // The provider's lines of the troubleshooting console ([] without details).
 export function providerLines(provider: ProviderDetails | null): string[] {
   if (!provider) {
     return [];
+  }
+  if (provider.httpCode === null && COMMAND_STEPS.includes(provider.step)) {
+    return commandLines(provider);
   }
   const step =
     provider.step === 'token' ? 'token (OIDC token endpoint)' : provider.step === 'model' ? 'model' : provider.step;

@@ -1,5 +1,5 @@
 import { AgentError, errorConsoleText, reproduceConsoleText } from '../services/chatApi';
-import { curlCommand, parseTroubleshoot, rawRequest, reproduceText, shellQuote } from './troubleshoot';
+import { curlCommand, parseTroubleshoot, providerLines, rawRequest, reproduceText, shellQuote } from './troubleshoot';
 
 const agentError = {
   status: 'ko',
@@ -147,5 +147,39 @@ describe('consoles of a failed agent call', () => {
     expect(reproduceConsoleText(error)).toContain("curl -X POST 'https://api.openai.com/v1/chat/completions'");
     expect(reproduceConsoleText(new AgentError('down', null, 'POST https://cwc.example.com/', ''))).toBe('');
     expect(reproduceConsoleText(new Error('x'))).toBe('');
+  });
+});
+
+describe('a failed kubectl or helm command (upgraidator)', () => {
+  const body = JSON.stringify({
+    status: 'ko',
+    message: 'the prompt timed out after 15m0s; last failed command: kubectl get pods -n x (exit code 1)',
+    usage: { total: 35, prompt: 30, completion: 5 },
+    upstream: {
+      endpoint: 'kubectl get pods -n x',
+      step: 'kubectl',
+      body: 'exit code: 1\nError from server (Forbidden): pods is forbidden',
+    },
+    command_errors: [{ tool: 'kubectl', command: 'kubectl get pods -n x', exit_code: 1 }],
+  });
+
+  it('shows the command, its exit code and its output, not an unreachable provider', () => {
+    const details = parseTroubleshoot(body);
+    expect(providerLines(details.provider)).toEqual([
+      'command failed: kubectl (exit code 1)',
+      'command: kubectl get pods -n x',
+      'output:\nError from server (Forbidden): pods is forbidden',
+    ]);
+    expect(details.request).toBeNull();
+    const text = errorConsoleText('upgraidator', new AgentError('x', 504, 'POST https://upgraidator/', body));
+    expect(text).toContain('HTTP 504');
+    expect(text).toContain('command failed: kubectl (exit code 1)');
+    expect(text).not.toContain('could not be reached');
+    expect(reproduceConsoleText(new AgentError('x', 504, 'POST https://upgraidator/', body))).toBe('');
+  });
+
+  it('still reads a provider without http code as unreachable', () => {
+    const provider = { httpCode: null, endpoint: 'https://api.example.com', step: 'model', body: 'dial tcp: timeout' };
+    expect(providerLines(provider)[0]).toBe('provider: HTTP ? (the provider could not be reached)');
   });
 });
