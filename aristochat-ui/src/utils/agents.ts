@@ -4,7 +4,8 @@ function isValidAgent(agent: unknown): agent is Agent {
   return (
     Boolean(agent) &&
     typeof (agent as Agent).name === 'string' &&
-    typeof (agent as Agent).url === 'string'
+    typeof (agent as Agent).url === 'string' &&
+    ['undefined', 'number', 'string'].includes(typeof (agent as Agent).timeout)
   );
 }
 

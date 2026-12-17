@@ -73,6 +73,21 @@ export function reproduceConsoleText(error: unknown): string {
   return error instanceof AgentError ? reproduceText(parseTroubleshoot(error.body)) : '';
 }
 
+// The agent's timeout in milliseconds, 0 when it has none (a number or a
+// numeric string of seconds in AGENTS_ENDPOINTS).
+export function agentTimeoutMs(agent: Agent): number {
+  const seconds = Number(agent.timeout);
+  return Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds * 1000) : 0;
+}
+
+// "15 min", "1 min 30 s", "45 s".
+export function formatSeconds(ms: number): string {
+  const total = Math.round(ms / 1000);
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return [minutes ? `${minutes} min` : '', seconds || !minutes ? `${seconds} s` : ''].filter(Boolean).join(' ');
+}
+
 interface SendMessageOptions {
   message: string;
   adapter: string;
@@ -88,10 +103,17 @@ export async function sendMessage(
   const endpoint = new URL('/', agent.url).toString();
   const request = `POST ${endpoint}`;
 
+  const timeoutMs = agentTimeoutMs(agent);
+  const controller = timeoutMs ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : undefined;
+  const timedOut = () =>
+    new AgentError(`"${agent.name}" did not answer within ${formatSeconds(timeoutMs)} (its timeout).`, null, request, '');
+
   let response: Response;
   try {
     response = await fetch(endpoint, {
       method: 'POST',
+      signal: controller?.signal,
       headers: buildHeaders(agent),
       body: JSON.stringify({
         adapter,
@@ -102,11 +124,19 @@ export async function sendMessage(
       }),
     });
   } catch (error) {
+    clearTimeout(timer);
+    if (controller?.signal.aborted) {
+      throw timedOut();
+    }
     throw new AgentError(`Unable to reach "${agent.name}": ${(error as Error).message}`, null, request, '');
   }
 
   //? read as text first: the body is shown as is in the troubleshooting console
   const raw = await response.text().catch(() => '');
+  clearTimeout(timer);
+  if (controller?.signal.aborted && !raw) {
+    throw timedOut();
+  }
   let data: ChatResponsePayload | null = null;
   try {
     data = raw ? JSON.parse(raw) : null;

@@ -38,6 +38,8 @@ pnpm start
 
 `headers`, `credentials` (turned into HTTP Basic auth), or neither may be provided per agent.
 
+`timeout` (seconds, optional) is how long aristochat waits for an agent's answer; without it, the browser waits as long as the connection stays open. Set it above the agent's own limit, so the agent's error details arrive first: upgraidator stops a prompt after 15 minutes, hence `{ "name": "upgraidator", "url": "https://upgraidator.example.com", "timeout": 930 }`. A proxy or gateway in front of the agent needs a timeout at least as long (an Envoy route defaults to 15 seconds). Past it, the troubleshooting console says the agent did not answer within its timeout.
+
 ### Using docker
 
 ```sh
