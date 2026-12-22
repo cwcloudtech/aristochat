@@ -30,7 +30,7 @@ pnpm start
 
 ```json
 [
-  { "name": "cwc", "url": "https://cwc.cwcloud.tech", "headers": { "Authorization": "Bearer <token>" } },
+  { "name": "cwc", "url": "https://cwc.cwcloud.tech", "headers": { "X-Api-Key": "<key>" } },
   { "name": "qwctl", "url": "https://qwctl.cwcloud.tech", "credentials": { "username": "admin", "password": "admin" } },
   { "name": "edtctl", "url": "https://edtctl.cwcloud.tech" }
 ]
@@ -39,6 +39,18 @@ pnpm start
 `headers`, `credentials` (turned into HTTP Basic auth), or neither may be provided per agent.
 
 `timeout` (seconds, optional) is how long aristochat waits for an agent's answer; without it, the browser waits as long as the connection stays open. Set it above the agent's own limit, so the agent's error details arrive first: upgraidator stops a prompt after 15 minutes, hence `{ "name": "upgraidator", "url": "https://upgraidator.example.com", "timeout": 930 }`. A proxy or gateway in front of the agent needs a timeout at least as long (an Envoy route defaults to 15 seconds). Past it, the troubleshooting console says the agent did not answer within its timeout.
+
+### Basic auth on the web page
+
+`ARISTOCHAT_AUTHS` is an optional JSON array of accounts. When it is set, the docker image asks for one of them (HTTP basic auth) on every page. Its entrypoint generates the nginx configuration at startup; only a hash of the passwords is written in the container:
+
+```sh
+ARISTOCHAT_AUTHS='[{"username":"foo","password":"bar"}]'
+```
+
+Unset or empty: no authentication. An invalid value stops the container with an error, rather than leaving the page open. Basic auth sends the password with each request: put TLS in front.
+
+⚠️ aristochat calls the agents from the browser, so whoever opens the page can read their `headers` and `credentials`. Set `ARISTOCHAT_AUTHS` as soon as an agent has some.
 
 ### Using docker
 

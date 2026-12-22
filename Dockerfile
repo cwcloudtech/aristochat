@@ -15,6 +15,8 @@ RUN pnpm run build:docker
 
 # Stage ui run
 FROM nginx:${NGINX_IMAGE_TAG} AS ui
+# jq reads ARISTOCHAT_AUTHS (docker-entrypoint.sh)
+RUN apk add --no-cache jq
 COPY --from=ui-build /app/build /usr/share/nginx/html
 COPY --from=ui-build /app/manifest.json /usr/share/nginx/html/manifest.json
 COPY .docker/nginx/default.conf /etc/nginx/conf.d/default.conf
