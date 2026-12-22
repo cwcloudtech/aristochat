@@ -50,7 +50,21 @@ ARISTOCHAT_AUTHS='[{"username":"foo","password":"bar"}]'
 
 Unset or empty: no authentication. An invalid value stops the container with an error, rather than leaving the page open. Basic auth sends the password with each request: put TLS in front.
 
-⚠️ aristochat calls the agents from the browser, so whoever opens the page can read their `headers` and `credentials`. Set `ARISTOCHAT_AUTHS` as soon as an agent has some.
+⚠️ aristochat calls the agents from the browser, so whoever opens the page can read their `headers` and `credentials` (except with `tls_ignore`, see below). Set `ARISTOCHAT_AUTHS` as soon as an agent has some.
+
+### Agent with an invalid certificate
+
+A web page can't ignore an invalid certificate: the browser blocks the call to the agent. Set `tls_ignore` to `true` on that agent (`false` by default):
+
+```json
+[
+  { "name": "upgraidator", "url": "https://upgraidator.example.com", "tls_ignore": true, "headers": { "X-Api-Key": "<key>" } }
+]
+```
+
+The nginx of the docker image then relays the calls (`/agents/<index>`) without checking the certificate, so the container must be able to reach the agent. It adds the agent's `headers` or `credentials` itself: they are no longer readable in the browser, and the agent doesn't need CORS. This option has no effect with `pnpm start`.
+
+⚠️ Without `ARISTOCHAT_AUTHS`, anyone who reaches aristochat can use this relay. And since the certificate isn't checked, someone on the network between aristochat and the agent could read the calls: prefer a valid certificate when you can.
 
 ### Using docker
 

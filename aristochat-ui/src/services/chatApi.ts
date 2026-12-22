@@ -100,8 +100,9 @@ export async function sendMessage(
   agent: Agent,
   { message, adapter, maxTokens, regenerate, enableHistory }: SendMessageOptions
 ): Promise<ChatResponsePayload> {
-  const endpoint = new URL('/', agent.url).toString();
-  const request = `POST ${endpoint}`;
+  const agentUrl = new URL('/', agent.url).toString();
+  const endpoint = agent.proxy || agentUrl;
+  const request = `POST ${agentUrl}${agent.proxy ? ` (through aristochat's ${agent.proxy})` : ''}`;
 
   const timeoutMs = agentTimeoutMs(agent);
   const controller = timeoutMs ? new AbortController() : null;

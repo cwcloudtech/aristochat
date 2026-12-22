@@ -41,3 +41,13 @@ describe('agent timeout', () => {
     await expect(sendMessage({ name: 'edtctl', url: 'https://e' }, options)).resolves.toMatchObject({ status: 'ok' });
   });
 });
+
+describe('tls_ignore', () => {
+  it("calls the agent through nginx's relay, and shows the agent's url in the errors", async () => {
+    global.fetch = jest.fn(() => Promise.resolve(new Response('bad gateway', { status: 502 }))) as unknown as typeof fetch;
+    const agent = { name: 'u', url: 'https://u.example.com', tls_ignore: true, proxy: '/agents/1' };
+    const error = await sendMessage(agent, options).catch((e) => e as AgentError);
+    expect((global.fetch as jest.Mock).mock.calls[0][0]).toBe('/agents/1');
+    expect((error as AgentError).endpoint).toBe("POST https://u.example.com/ (through aristochat's /agents/1)");
+  });
+});
